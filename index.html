@@ -64,6 +64,15 @@ nav:has(#login:not([hidden])){max-width:510px}
 section>button:first-of-type{background:#6237a0;color:white}
 @media(max-width:700px){#menu{flex-basis:70%}.tools{gap:2px}.tools button{padding:8px}#logout{margin-left:0}}
 @media screen{p a{display:inline-block;background:#f3ebfc;padding:7px 12px;border-radius:8px;margin:4px 0;font-weight:600}p a:hover{background:#deacf5}}
+details{margin:14px 0;border:1px solid #e4d9ef;border-radius:12px;padding:12px}
+summary{cursor:pointer;font-weight:700;color:var(--purple)}
+.schedule-row{display:grid;grid-template-columns:minmax(0,1fr) 190px 166px 166px;gap:12px;align-items:center;padding:12px 6px;border-bottom:1px solid #eee6f6}
+.schedule-row label{border:0;padding:0}
+.schedule-row small{display:block;color:var(--purple);margin-bottom:4px}
+.schedule-row input,.schedule-row select{padding:8px}
+.phase-row{background:#f5eefc;border-radius:10px;font-weight:650;margin-top:12px}
+@media(max-width:980px){.schedule-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.schedule-row label,.schedule-row div:first-of-type{grid-column:1/-1}.schedule-row input{font-size:14px;padding:4px;max-width:100%}details{padding:6px}}
+@media print{.schedule-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;break-inside:avoid}.schedule-row select,.schedule-row input:not([type=checkbox]){display:none}.schedule-row label,.schedule-row div:first-of-type{grid-column:auto}}
 </style><body><nav><header style="color:#a5dbca">ЛИЧЕН ПЛАН　 /　 2027</header><h1>Моята година</h1>
 <form hidden id="login"><input type=email required placeholder="Имейл" autocomplete=username><input type=password required placeholder="Парола" autocomplete=current-password><button class=primary>Вход</button></form>
 <div hidden id="controls"><div id="count"></div><progress id="bar"></progress><strong id="total"></strong>
@@ -87,7 +96,7 @@ function validGroups(d){
  const pages=d.goals.flatMap(g=>g.pages);
  return pages.length===d.sections.length&&new Set(pages).size===pages.length&&pages.every(i=>Number.isInteger(i)&&i>=0&&i<pages.length);
 }
-function valid(d){return d&&Array.isArray(d.sections)&&validGroups(d)&&d.sections.length>=8&&d.sections.every(s=>typeof s.title==='string'&&Array.isArray(s.blocks)&&s.blocks.every(b=>['task','p','article','aside','small','h2','note'].includes(b.type)&&typeof b.text==='string'&&(!b.links||Array.isArray(b.links)&&b.links.every(a=>Array.isArray(a)&&a.length===2&&a.every(v=>typeof v==='string')))))&&['offers','budget','paid'].every(k=>Array.isArray(d[k])&&d[k].every(r=>Array.isArray(r)&&r.length===5&&r.every(x=>typeof x==='string')))}
+function valid(d){return d&&Array.isArray(d.sections)&&validGroups(d)&&d.sections.length>=8&&d.sections.every(s=>typeof s.title==='string'&&Array.isArray(s.blocks)&&s.blocks.every(b=>['task','p','article','aside','small','h2','note'].includes(b.type)&&typeof b.text==='string'&&(!b.plan||['person','start','end'].every(k=>b.plan[k]===undefined||typeof b.plan[k]==='string'))&&(!b.links||Array.isArray(b.links)&&b.links.every(a=>Array.isArray(a)&&a.length===2&&a.every(v=>typeof v==='string')))))&&['offers','budget','paid'].every(k=>Array.isArray(d[k])&&d[k].every(r=>Array.isArray(r)&&r.length===5&&r.every(x=>typeof x==='string')))}
 function summary(){
 let tasks=data.sections.flatMap(s=>s.blocks).filter(b=>b.type==='task'),n=tasks.filter(b=>b.done).length;
 q('#count').textContent=n+' от '+tasks.length+' задачи и решения (вкл. варианти)';q('#bar').value=n/(tasks.length||1);
@@ -163,9 +172,86 @@ q('#new').onclick=()=>{
  current=-1;
  redraw();
 };
+function splitSchedule(){
+ if(data.sections.some(s=>s.kind==='schedule'))return;
+ const groups=goalGroups();
+ const group=groups.find(g=>g.pages.includes(7));
+ const entries=[];
+ for(const row of data.budget){
+  if(!row.slice(1,4).some(Boolean))continue;
+  const [title,person,start,end]=row;
+  const date=value=>/^\d{2}\.\d{2}$/.test(value)?'2027-'+value.slice(3)+'-'+value.slice(0,2):value;
+  const entry={person:!person||person==='Me'?'Аз':person,start:date(start),end:date(end)};
+  const heading=data.sections[0].blocks.find(b=>b.type==='h2'&&b.text.split(/\s/)[0].replace('−','-')===title.trim());
+  if(heading&&!heading.plan)heading.plan=entry;
+  else entries.push({type:'task',text:title||'Задача',plan:entry});
+  row[1]=row[2]=row[3]='';
+ }
+ data.sections[7].title='Бюджет и плащания';
+ const id=data.sections.push({title:'План и график',kind:'schedule',blocks:entries})-1;
+ group.pages.splice(group.pages.indexOf(7),0,id);
+ data.goals=groups;
+}
+function scheduleRow(parent,b,inherited){
+ const row=el(parent,'div');
+ row.className='schedule-row'+(b.type==='h2'?' phase-row':'');
+ const title=el(row,'label');
+ if(b.type==='task'){
+  const check=el(title,'input');
+  check.type='checkbox';check.checked=!!b.done;
+  check.onchange=()=>{b.done=check.checked;redraw()};
+ }
+ el(title,'span',b.text);
+ for(const [key,name] of [['person','Отговорник'],['start','Начало'],['end','Срок']]){
+  const field=el(row,'div');
+  el(field,'small',name);
+  const value=b.plan?.[key]??inherited?.plan?.[key]??(key==='person'?'Аз':'');
+  const input=el(field,key==='person'?'select':'input');
+  input.setAttribute('aria-label',name);
+  if(key==='person'){
+   for(const option of new Set(['Аз','Майка ми','Приятелката ми','Друг',value].filter(Boolean)))el(input,'option',option);
+  }else input.type=!value||/^\d{4}-\d\d-\d\d$/.test(value)?'date':'text';
+  input.value=value;
+  const printed=el(field,'span',key==='person'?value:value.split('-').reverse().join('.'));
+  printed.className='paper';
+  input.onchange=()=>{
+   const next={...inherited?.plan,...b.plan,[key]:input.value};
+   if(next.start&&next.end&&Date.parse(next.start)>Date.parse(next.end)){
+    input.value=value;alert('Срокът трябва да е на или след началната дата.');return;
+   }
+   (b.plan??={})[key]=input.value;
+   redraw();
+  };
+ }
+}
+function schedulePage(page,s){
+ el(page,'aside','Задачите следват отметките в ремонта. Отговорникът и датите на етапа важат за задачите под него, докато не ги промениш поотделно.');
+ const group=goalGroups().find(g=>g.pages.includes(7));
+ for(const index of [...group.pages.filter(i=>i!==7&&data.sections[i]!==s),data.sections.indexOf(s)]){
+  const section=data.sections[index];
+  if(section!==s&&!section.blocks.some(b=>b.type==='task'))continue;
+  const box=el(page,'details');
+  box.open=index===0||section===s||expanded.has(index);
+  box.ontoggle=()=>{if(box.isConnected){if(box.open)expanded.add(index);else expanded.delete(index)}};
+  el(box,'summary',section===s?'Допълнителни задачи':section.title);
+  let heading;
+  for(const block of section.blocks){
+   if(block.type==='h2'){heading=block;scheduleRow(box,block)}
+   if(block.type==='task'){
+    scheduleRow(box,block,heading);
+    if(section===s){
+     btn(box,'Редактирай',()=>{const text=prompt('Задача',block.text)?.trim();if(text){block.text=text;redraw()}});
+     btn(box,'Изтрий',()=>{if(confirm('Изтриване на задачата?')){section.blocks.splice(section.blocks.indexOf(block),1);redraw()}});
+    }
+   }
+  }
+  btn(box,'+ Задача',()=>{const text=prompt('Нова задача')?.trim();if(text){section.blocks.push({type:'task',text});expanded.add(index);redraw()}});
+ }
+}
+const expanded=new Set();
 function grid(p,k,title,cols){
 el(p,'h2',title);let t=el(el(p,'div'),'table'),head=el(t,'tr');cols.split('|').forEach(c=>el(head,'th',c));
-data[k].forEach((row,i)=>{let r=el(t,'tr');row.forEach((v,j)=>{let td=el(r,'td'),x=el(td,'input'),print=el(td,'span',v);print.className='paper';x.value=v;x.setAttribute('aria-label',cols.split('|')[j]);x.oninput=()=>{print.textContent=row[j]=x.value;save()};if(j===0)btn(td,'×',()=>{if(confirm('Изтриване на реда?')){data[k].splice(i,1);redraw()}})})});
+data[k].forEach((row,i)=>{let r=el(t,'tr');row.forEach((v,j)=>{if(k==='budget'&&j>0&&j<4)return;let td=el(r,'td'),x=el(td,'input'),print=el(td,'span',v);print.className='paper';x.value=v;x.setAttribute('aria-label',cols.split('|')[k==='budget'&&j===4?1:j]);x.oninput=()=>{print.textContent=row[j]=x.value;save()};if(j===0)btn(td,'×',()=>{if(confirm('Изтриване на реда?')){data[k].splice(i,1);redraw()}})})});
 btn(p,'+ Нов ред',()=>{data[k].push(['','','','','']);redraw()})}
 function externalLink(parent,name,href){
  const link=el(parent,'a',name);
@@ -206,20 +292,22 @@ function jobSearch(page,min){
  results.setAttribute('aria-live','polite');
 }
 function render(){
+splitSchedule();
 let menu=q('#menu'),main=q('main');menu.replaceChildren();main.replaceChildren();q('#controls').hidden=false;
 data.sections.forEach((s,i)=>{
 let page=el(main,'section');el(page,'header',(goalGroups().find(g=>g.pages.includes(i))?.title||'')+'　 /　 2027');el(page,'h1',s.title);
+if(s.kind==='schedule'){schedulePage(page,s);return}
 btn(page,'+ Задача',()=>{let t=prompt('Нова задача');if(t?.trim()){s.blocks.unshift({type:'task',text:t});redraw()}});
 btn(page,'Преименувай фазата',()=>{let t=prompt('Име на фазата',s.title);if(t?.trim()){s.title=t;redraw()}});
 s.blocks.forEach((b,j)=>{
-if(b.type==='task'){let l=el(page,'label'),x=el(l,'input');x.type='checkbox';x.checked=!!b.done;x.onchange=()=>{b.done=x.checked;save()};el(l,'span',b.text);
+if(b.type==='task'){let l=el(page,'label'),x=el(l,'input');x.type='checkbox';x.checked=!!b.done;x.onchange=()=>{b.done=x.checked;redraw()};el(l,'span',b.text);
 btn(l,'Ред.',e=>{e.preventDefault();let t=prompt('Редактирай задачата',b.text);if(t?.trim()){b.text=t;redraw()}});
 btn(l,'×',e=>{e.preventDefault();if(confirm('Изтриване на задачата?')){s.blocks.splice(j,1);redraw()}})}
 else if(b.type==='note'){el(page,'h2',b.text);let x=el(page,'textarea'),p=el(page,'article',b.value||'');p.className='paper';x.value=b.value||'';x.oninput=()=>{p.textContent=b.value=x.value;save()}}
 else{let p=el(page,b.type,b.text);for(let [href,name] of b.links||[])if(/^(https:\/\/|tel:|mailto:)/i.test(href)){p.append(' · ');externalLink(p,name,href)}
 if(Number.isFinite(b.search?.min))jobSearch(page,b.search.min)}});
 if(i===6)grid(page,'offers','Сравнение на оферти','Фирма|Включено|Доплащания|Общо (€)|Срок');
-if(i===7){grid(page,'budget','План по етапи','Фаза|Отговорник|Начало|Срок|Бюджет (€)');grid(page,'paid','Плащания','Дата|Цел|Получател|Начин|Сума (€)')}
+if(i===7){grid(page,'budget','Планирани разходи','Етап или разход|Бюджет (€)');grid(page,'paid','Плащания','Дата|Цел|Получател|Начин|Сума (€)')}
 });el(main.children[7]||main.lastChild,'article').id='paperTotal';navigation();summary()}
 function downloadPlan(name){
  const link=document.createElement('a');
@@ -339,6 +427,9 @@ q('#retry').onclick=sync;
 setInterval(()=>{if(dirty||!document.hidden)sync()},15000);
 window.addEventListener('online',sync);
 document.addEventListener('visibilitychange',sync);
+let closedForPrint=[];
+window.onbeforeprint=()=>{closedForPrint=[...document.querySelectorAll('details:not([open])')];closedForPrint.forEach(box=>box.open=true)};
+window.onafterprint=()=>closedForPrint.forEach(box=>box.open=false);
 window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true}};
 form.hidden=false;
 form.onsubmit=async e=>{
