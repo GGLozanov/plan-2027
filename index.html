@@ -1,0 +1,162 @@
+<!doctype html><html lang="bg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Моят план · 2027</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e8eeed;color:#173537;font:16px/1.45 Arial,sans-serif}section,nav{max-width:850px;margin:18px auto;padding:5%;background:white;border-radius:12px}nav{background:#123d40;color:white;padding:20px}button{background:#fbe2b8;border:0;border-radius:6px;padding:10px;cursor:pointer;margin:4px;font-weight:bold}header{color:#087766;letter-spacing:2px;font:bold 12px Arial;border-bottom:2px solid;padding-bottom:10px}h1{font-size:clamp(25px,4vw,36px);line-height:1.12;margin:18px 0}h2{font-size:19px;color:#085e56;margin:18px 0 6px}aside,article{background:#e5f3ef;padding:14px;border-radius:7px}article{background:#fff2db;margin-top:16px}label{display:flex;align-items:flex-start;gap:10px;padding:6px 0;border-bottom:1px solid #dfe8e6}input{font:inherit;color:inherit;min-width:0;width:100%;border:0;border-bottom:1px solid #9db4b1;padding:5px;background:transparent}input[type=checkbox]{width:17px;height:17px;flex:none;accent-color:#087766;margin:3px 0}input:checked+span{text-decoration:line-through;color:#698583}a{color:#00675e}p{margin:7px 0}small{display:block;margin:10px 0}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{padding:4px;text-align:left;border:1px solid #bdceca;font-size:14px;overflow-wrap:anywhere}th{background:#e5f3ef}td input{border:none}div{overflow:auto}progress{width:100%;accent-color:#e4b974} @media screen{table{min-width:630px}}@page{size:A4;margin:15mm 16mm}@media print{body{background:white;font:10.7pt/1.34 Arial;print-color-adjust:exact;-webkit-print-color-adjust:exact}section{margin:0;padding:0;break-before:page}nav,button{display:none}h1{font-size:24pt}h2{font-size:13pt;margin-top:13px}label{padding:5px 0}article,aside{padding:11px}tr{break-inside:avoid}div{overflow:visible}td,th{font-size:10pt}input::placeholder{color:transparent}}
+body{background:#edf1ed}nav,section{padding:clamp(16px,4vw,36px)}nav{background:#123d40}nav h1{font-size:36px}nav button{background:#285455;color:white}button:hover{filter:brightness(.91)}button.primary{background:#ffcf89;color:#183b40}select,textarea{width:100%;padding:10px;font:inherit;border:1px solid #b1c6be;border-radius:6px;color:#183b40;background:white}textarea{resize:vertical;min-height:75px}strong{display:block;color:#ffda99;margin:10px 0}#status{font-size:14px}label span{flex:1;overflow-wrap:anywhere;white-space:pre-wrap}label button{padding:5px 8px;background:#edf3ef;color:#176055}article{white-space:pre-wrap}a{overflow-wrap:anywhere}nav input{color:white}nav input::placeholder{color:#d6e5df}section{display:none}section.active{display:block}footer{text-align:center;padding:20px} [hidden]{display:none!important}@media print{section{display:block;padding:0;break-before:auto}section+section{break-before:page}footer{display:none}textarea,td input{display:none}td{overflow-wrap:anywhere}label{break-inside:avoid}}@media screen{.paper{display:none}}
+h1,article,p,aside{overflow-wrap:anywhere}label span{min-width:0}nav button:disabled{opacity:.6}</style><body><nav><header style="color:#a5dbca">ЛИЧЕН ПЛАН　 /　 2027</header><h1>Моята година</h1>
+<form hidden id="login"><input type=email required placeholder="Имейл" autocomplete=username><input type=password required placeholder="Парола" autocomplete=current-password><button class=primary>Вход</button></form>
+<div hidden id="controls"><div id="count"></div><progress id="bar"></progress><strong id="total"></strong><select aria-label="Раздел" id="menu"></select>
+<button class=primary id="new">+ Раздел</button><button id="backup">Архив</button><button id="load">Импорт</button><input hidden type=file accept=".json" id="file"><button onclick="print()">Печат / PDF</button><button hidden id="logout">Изход</button></div><div role=status id="status"></div><button hidden id="retry">Опитай отново</button></nav><main></main>
+<footer>2027　·　Моят годишен план</footer>
+<script>
+
+const url='https://tdxyfsqndppszfjoytxi.supabase.co',key='sb_publishable_6u6_vMFusrs1UMvg0h6LKw_Z0TvhLar',q=s=>document.querySelector(s),say=t=>q('#status').textContent=t;
+let data,token,user,version=0,dirty=false,sending=false,blocked=false,current=0;
+function el(parent,tag,text){let e=document.createElement(tag);if(text!=null)e.textContent=text;parent.append(e);return e}
+function btn(p,t,f){let b=el(p,'button',t);b.onclick=f;return b}
+function valid(d){return d&&Array.isArray(d.sections)&&d.sections.length>=8&&d.sections.every(s=>typeof s.title==='string'&&Array.isArray(s.blocks)&&s.blocks.every(b=>['task','p','article','aside','small','h2','note'].includes(b.type)&&typeof b.text==='string'&&(!b.links||Array.isArray(b.links)&&b.links.every(a=>Array.isArray(a)&&a.length===2&&a.every(v=>typeof v==='string')))))&&['offers','budget','paid'].every(k=>Array.isArray(d[k])&&d[k].every(r=>Array.isArray(r)&&r.length===5&&r.every(x=>typeof x==='string')))}
+function summary(){
+let tasks=data.sections.flatMap(s=>s.blocks).filter(b=>b.type==='task'),n=tasks.filter(b=>b.done).length;
+q('#count').textContent=n+' от '+tasks.length+' задачи и решения (вкл. варианти)';q('#bar').value=n/(tasks.length||1);
+let sum=k=>data[k].reduce((a,r)=>a+Math.round(Number(r[4].replace(/\s/g,'').replace(',','.'))*100),0),b=sum('budget'),p=sum('paid'),fmt=x=>(x/100).toLocaleString('bg-BG',{minimumFractionDigits:2})+' €';
+q('#total').textContent=Number.isFinite(b+p)?'Бюджет '+fmt(b)+'   ·   Платено '+fmt(p)+'   ·   Остатък '+fmt(b-p):'Провери сумите в бюджета.';q('#paperTotal').textContent=q('#total').textContent}
+function save(){
+ summary();dirty=true;change++;
+ q('#load').hidden=true;
+ clearTimeout(timer);
+ if(!blocked){say('Изчаква запис…');timer=setTimeout(sync,450)}
+}
+function redraw(){render();save()}
+function show(){current=q('#menu').selectedIndex;document.querySelectorAll('section').forEach((s,i)=>s.classList.toggle('active',i===current))}
+q('#menu').onchange=show;
+function grid(p,k,title,cols){
+el(p,'h2',title);let t=el(el(p,'div'),'table'),head=el(t,'tr');cols.split('|').forEach(c=>el(head,'th',c));
+data[k].forEach((row,i)=>{let r=el(t,'tr');row.forEach((v,j)=>{let td=el(r,'td'),x=el(td,'input'),print=el(td,'span',v);print.className='paper';x.value=v;x.setAttribute('aria-label',cols.split('|')[j]);x.oninput=()=>{print.textContent=row[j]=x.value;save()};if(j===0)btn(td,'×',()=>{if(confirm('Изтриване на реда?')){data[k].splice(i,1);redraw()}})})});
+btn(p,'+ Нов ред',()=>{data[k].push(['','','','','']);redraw()})}
+function render(){
+let menu=q('#menu'),main=q('main');menu.replaceChildren();main.replaceChildren();q('#controls').hidden=false;
+data.sections.forEach((s,i)=>{
+el(menu,'option',(i+1)+' · '+s.title);let page=el(main,'section');el(page,'header','2027　 /　 '+String(i+1).padStart(2,'0'));el(page,'h1',s.title);
+btn(page,'+ Задача',()=>{let t=prompt('Нова задача');if(t?.trim()){s.blocks.unshift({type:'task',text:t});redraw()}});
+btn(page,'Преименувай',()=>{let t=prompt('Име на раздела',s.title);if(t?.trim()){s.title=t;redraw()}});
+s.blocks.forEach((b,j)=>{
+if(b.type==='task'){let l=el(page,'label'),x=el(l,'input');x.type='checkbox';x.checked=!!b.done;x.onchange=()=>{b.done=x.checked;save()};el(l,'span',b.text);
+btn(l,'Ред.',e=>{e.preventDefault();let t=prompt('Редактирай задачата',b.text);if(t?.trim()){b.text=t;redraw()}});
+btn(l,'×',e=>{e.preventDefault();if(confirm('Изтриване на задачата?')){s.blocks.splice(j,1);redraw()}})}
+else if(b.type==='note'){el(page,'h2',b.text);let x=el(page,'textarea'),p=el(page,'article',b.value||'');p.className='paper';x.value=b.value||'';x.oninput=()=>{p.textContent=b.value=x.value;save()}}
+else{let p=el(page,b.type,b.text);for(let [href,name] of b.links||[])if(/^(https:\/\/|tel:|mailto:)/i.test(href)){p.append(' · ');el(p,'a',name).href=href}}});
+if(i===6)grid(page,'offers','Сравнение на оферти','Фирма|Включено|Доплащания|Общо (€)|Срок');
+if(i===7){grid(page,'budget','План по етапи','Фаза|Отговорник|Начало|Срок|Бюджет (€)');grid(page,'paid','Плащания','Дата|Цел|Получател|Начин|Сума (€)')}
+});el(main.children[7]||main.lastChild,'article').id='paperTotal';menu.selectedIndex=current=Math.min(current,data.sections.length-1);show();summary()}
+q('#new').onclick=()=>{let t=prompt('Каква е следващата ти цел?');if(t?.trim()){current=data.sections.length;data.sections.push({title:t,blocks:[{type:'note',text:'Резултат, срок и следваща стъпка'}]});redraw()}};
+q('#backup').onclick=()=>{let a=document.createElement('a');a.download='План2027.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
+q('#load').onclick=()=>q('#file').click();
+q('#file').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!valid(d)||d.sections.length<8)throw Error();if(dirty||hasPlan||!user)throw Error();if(confirm('Зареждане на архива в празния план?')){data=d;current=0;redraw()}}catch{alert('Невалиден архив. Избери JSON от този план.')}e.target.value=''};
+const endpoint='/rest/v1/year_plan';
+const form=q('#login');
+let refreshToken,expires,timer,change=0,hasPlan=false,closing=false;
+
+async function request(path,method='GET',body,bearer){
+ const headers={apikey:key,'Content-Type':'application/json'};
+ if(bearer)headers.Authorization='Bearer '+bearer;
+ if(method==='PATCH'||path===endpoint)headers.Prefer='return=representation';
+ const response=await fetch(url+path,{method,headers,body:JSON.stringify(body),
+   cache:'no-store',signal:AbortSignal.timeout(15000)});
+ if(!response.ok)throw Error(String(response.status));
+ if(response.status!==204)return response.json();
+}
+async function authenticate(grant,body){
+ const session=await request('/auth/v1/token?grant_type='+grant,'POST',body);
+ if(user&&user!==session.user.id)throw Error();
+ token=session.access_token;
+ refreshToken=session.refresh_token;
+ expires=Date.now()+session.expires_in*1000;
+ user=session.user.id;
+}
+async function renew(){
+ if(Date.now()+90000>=expires)await authenticate('refresh_token',{refresh_token:refreshToken});
+}
+function mine(){return endpoint+'?owner=eq.'+user}
+function display(row){
+ hasPlan=row.payload!=null;
+ if(hasPlan&&!valid(row.payload))throw Error();
+ version=row.rev;
+ data=row.payload??{sections:['Цели','Задачи','Проекти','График','Решения','Бележки','Оферти','Бюджет'].map(title=>({title,blocks:[]})),offers:[],paid:[],budget:[]};
+ render();
+ q('#load').hidden=hasPlan;
+ say(hasPlan?'Планът е обновен.':'Избери „Импорт“ и зареди личния си архив.');
+}
+async function sync(){
+ if(!data||sending||blocked||closing)return;
+ sending=true;
+ q('#retry').hidden=true;
+ try{
+  await renew();
+  if(!dirty){
+   const [row]=await request(mine()+'&select=rev','GET',undefined,token);
+   if(row.rev!==version&&!dirty){
+    const [latest]=await request(mine(),'GET',undefined,token);
+    if(!dirty)display(latest);
+   }else if(hasPlan)say('Синхронизирано.');
+  }
+  while(dirty){
+   say('Записване…');
+   const sent=change;
+   const rows=await request(mine()+'&select=rev&rev=eq.'+version,'PATCH',{rev:version+1,payload:data},token);
+   if(!rows.length){
+    const [remote]=await request(mine(),'GET',undefined,token);
+    if(JSON.stringify(remote.payload)!==JSON.stringify(data)){
+     blocked=true;
+     say('Има друга версия. Записът е спрян. Свали „Архив“ с твоите промени преди презареждане.');
+     return;
+    }
+    version=remote.rev;
+   }else version=rows[0].rev;
+   hasPlan=true;
+   dirty=sent!==change;
+   if(!dirty)say('Запазено онлайн.');
+  }
+ }catch{
+  q('#retry').hidden=false;
+  say(dirty?'Незапазени промени. Ще опитаме отново. Свали архив преди затваряне.':'Няма връзка или сесията е изтекла. Опитай отново или влез наново.');
+ }finally{sending=false}
+}
+q('#retry').onclick=sync;
+setInterval(()=>{if(dirty||!document.hidden)sync()},15000);
+window.addEventListener('online',sync);
+document.addEventListener('visibilitychange',sync);
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true}};
+form.hidden=false;
+form.onsubmit=async e=>{
+ e.preventDefault();
+ form.elements[2].disabled=true;
+ try{
+  await authenticate('password',{email:form.elements[0].value.trim(),password:form.elements[1].value});
+  form.reset();
+  let rows=await request(mine(),'GET',undefined,token);
+  if(!rows.length)rows=await request(endpoint,'POST',{owner:user,payload:null},token);
+  display(rows[0]);
+  form.hidden=true;
+  q('#logout').hidden=false;
+ }catch{
+  token=refreshToken=user=data=null;
+  say('Неуспешен вход или зареждане. Провери профила и връзката.');
+ }finally{form.elements[2].disabled=false}
+};
+q('#logout').onclick=async()=>{
+ if(dirty||sending){
+  say('Изчакай записа или свали архив преди изход.');
+  if(!blocked)return;
+  if(!confirm('Изход без запис на промените?'))return;
+ }
+ closing=true;
+ document.body.inert=true;
+ try{
+  await renew();
+  await request('/auth/v1/logout?scope=local','POST',undefined,token);
+ }catch{alert('Сесията ще бъде премахната само от това устройство.')}
+ dirty=false;
+ token=refreshToken=user=data=null;
+ document.body.replaceChildren();
+ location.reload();
+};
+</script></body></html>
