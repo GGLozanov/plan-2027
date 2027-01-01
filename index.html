@@ -63,6 +63,7 @@ nav:has(#login:not([hidden])){max-width:510px}
 #replace{padding:14px;border:1px solid #deacf5;border-radius:12px;margin:12px 0}
 section>button:first-of-type{background:#6237a0;color:white}
 @media(max-width:700px){#menu{flex-basis:70%}.tools{gap:2px}.tools button{padding:8px}#logout{margin-left:0}}
+@media screen{p a{display:inline-block;background:#f3ebfc;padding:7px 12px;border-radius:8px;margin:4px 0;font-weight:600}p a:hover{background:#deacf5}}
 </style><body><nav><header style="color:#a5dbca">ЛИЧЕН ПЛАН　 /　 2027</header><h1>Моята година</h1>
 <form hidden id="login"><input type=email required placeholder="Имейл" autocomplete=username><input type=password required placeholder="Парола" autocomplete=current-password><button class=primary>Вход</button></form>
 <div hidden id="controls"><div id="count"></div><progress id="bar"></progress><strong id="total"></strong>
@@ -166,6 +167,44 @@ function grid(p,k,title,cols){
 el(p,'h2',title);let t=el(el(p,'div'),'table'),head=el(t,'tr');cols.split('|').forEach(c=>el(head,'th',c));
 data[k].forEach((row,i)=>{let r=el(t,'tr');row.forEach((v,j)=>{let td=el(r,'td'),x=el(td,'input'),print=el(td,'span',v);print.className='paper';x.value=v;x.setAttribute('aria-label',cols.split('|')[j]);x.oninput=()=>{print.textContent=row[j]=x.value;save()};if(j===0)btn(td,'×',()=>{if(confirm('Изтриване на реда?')){data[k].splice(i,1);redraw()}})})});
 btn(p,'+ Нов ред',()=>{data[k].push(['','','','','']);redraw()})}
+function externalLink(parent,name,href){
+ const link=el(parent,'a',name);
+ link.href=href;
+ link.target='_blank';
+ link.rel='noopener noreferrer';
+}
+function findRoles(jobs,min){
+ return jobs.filter(j=>j.high>min&&/^https:\/\/dev\.bg\/company\/jobads\/[a-z0-9-]+\/$/i.test(j.url))
+ .map(j=>{
+  const lead=/\bteam(?:\s*\/\s*tech)?\s+lead(?:er)?\b/i.test(j.title);
+  const senior=/\b(?:senior|sr)\b/i.test(j.title)&&/\b(?:developer|dev|software engineer|full[ -]?stack engineer|backend engineer|frontend engineer)\b/i.test(j.title);
+  return {...j,role:lead?'Ръководител на екип':senior?'Старши разработчик':''};
+ }).filter(j=>j.role).sort((a,b)=>b.low-a.low);
+}
+function jobSearch(page,min){
+ const button=btn(page,'Провери обявите',async()=>{
+  button.disabled=true;
+  results.textContent='Проверка на обявите…';
+  try{
+   const {jobs,sources,checked}=await request('/functions/v1/job-search','GET',undefined,token);
+   const matches=findRoles(jobs,min);
+   results.replaceChildren();
+   el(results,'small','Проверка: '+new Date(checked).toLocaleString('bg-BG')+' · Категории с достъпни обяви: '+sources+' от 5');
+   for(const strict of [true,false]){
+    const list=matches.filter(j=>(j.low>min)===strict);
+    el(results,'h2',(strict?'Минимум над ':'Само горната граница над ')+min.toLocaleString('bg-BG')+' € нето');
+    if(!list.length)el(results,'p','Няма съвпадения в проверените обяви.');
+    for(const j of list){
+     const row=el(results,'p',j.company+' · '+j.role+' · '+j.low+'–'+j.high+' € нето ');
+     externalLink(row,'Виж обявата',j.url);
+    }
+   }
+  }catch{results.textContent='Проверката е неуспешна. Опитай отново или използвай връзките по-долу.'}
+  finally{button.disabled=false}
+ });
+ const results=el(page,'div');
+ results.setAttribute('aria-live','polite');
+}
 function render(){
 let menu=q('#menu'),main=q('main');menu.replaceChildren();main.replaceChildren();q('#controls').hidden=false;
 data.sections.forEach((s,i)=>{
@@ -177,7 +216,8 @@ if(b.type==='task'){let l=el(page,'label'),x=el(l,'input');x.type='checkbox';x.c
 btn(l,'Ред.',e=>{e.preventDefault();let t=prompt('Редактирай задачата',b.text);if(t?.trim()){b.text=t;redraw()}});
 btn(l,'×',e=>{e.preventDefault();if(confirm('Изтриване на задачата?')){s.blocks.splice(j,1);redraw()}})}
 else if(b.type==='note'){el(page,'h2',b.text);let x=el(page,'textarea'),p=el(page,'article',b.value||'');p.className='paper';x.value=b.value||'';x.oninput=()=>{p.textContent=b.value=x.value;save()}}
-else{let p=el(page,b.type,b.text);for(let [href,name] of b.links||[])if(/^(https:\/\/|tel:|mailto:)/i.test(href)){p.append(' · ');el(p,'a',name).href=href}}});
+else{let p=el(page,b.type,b.text);for(let [href,name] of b.links||[])if(/^(https:\/\/|tel:|mailto:)/i.test(href)){p.append(' · ');externalLink(p,name,href)}
+if(Number.isFinite(b.search?.min))jobSearch(page,b.search.min)}});
 if(i===6)grid(page,'offers','Сравнение на оферти','Фирма|Включено|Доплащания|Общо (€)|Срок');
 if(i===7){grid(page,'budget','План по етапи','Фаза|Отговорник|Начало|Срок|Бюджет (€)');grid(page,'paid','Плащания','Дата|Цел|Получател|Начин|Сума (€)')}
 });el(main.children[7]||main.lastChild,'article').id='paperTotal';navigation();summary()}
