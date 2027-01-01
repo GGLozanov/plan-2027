@@ -3,7 +3,7 @@
 :root{--ink:#28104e;--purple:#6237a0;--iris:#9754cb;--lilac:#deacf5}
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);background:#f6f3fa;font:16px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
-nav,main,#empty{max-width:980px;margin:24px auto;padding:0 18px}
+nav,main,#empty{max-width:1240px;margin:24px auto;padding:0 18px}
 nav{background:var(--ink);color:white;padding:28px 34px;border-radius:22px;border-top:6px solid var(--iris)}
 nav header,section header{font-size:12px;font-weight:750;letter-spacing:1.6px;text-transform:uppercase;color:var(--purple)}
 nav header,nav strong{color:var(--lilac)}
@@ -49,10 +49,30 @@ footer{text-align:center;padding:24px;color:var(--purple)}
 @media(max-width:700px){nav{margin:0 0 14px;padding:20px 16px;border-radius:0 0 18px 18px}main{margin:0;padding:0 8px}label{gap:6px}button{padding:10px}label button{font-size:12px}.phases{flex-wrap:wrap}}
 @page{size:A4;margin:16mm}
 @media print{body{background:white;font:10.5pt/1.35 Arial,sans-serif}nav,#empty,button,footer,textarea,td input{display:none}main,section{display:block;padding:0;margin:0;box-shadow:none}section+section{break-before:page}label,tr{break-inside:avoid}label{padding:6px 0}h2{margin-top:14px;break-after:avoid}div:has(>table){overflow:visible}td,th{font-size:10pt}}
+
+.goal-row,.tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.goal-row{margin:18px 0 12px}
+.goals{margin:0}
+.tools{border-top:1px solid #ffffff36;padding-top:12px}
+.tools button,#renameGoal{background:transparent;color:#efdefb;font-size:14px;padding:8px 10px}
+.tools button:hover,#renameGoal:hover{background:#6237a0}
+#logout{margin-left:auto}
+#menu{flex:1}
+#login{margin-inline:auto}
+nav:has(#login:not([hidden])){max-width:510px}
+#replace{padding:14px;border:1px solid #deacf5;border-radius:12px;margin:12px 0}
+section>button:first-of-type{background:#6237a0;color:white}
+@media(max-width:700px){#menu{flex-basis:70%}.tools{gap:2px}.tools button{padding:8px}#logout{margin-left:0}}
 </style><body><nav><header style="color:#a5dbca">ЛИЧЕН ПЛАН　 /　 2027</header><h1>Моята година</h1>
 <form hidden id="login"><input type=email required placeholder="Имейл" autocomplete=username><input type=password required placeholder="Парола" autocomplete=current-password><button class=primary>Вход</button></form>
-<div hidden id="controls"><div id="count"></div><progress id="bar"></progress><strong id="total"></strong><div class="goals" id="goals" aria-label="Цели"></div><div class="phases"><select aria-label="Фаза" id="menu"></select><button id="phase">+ Фаза</button><button id="renameGoal">Преименувай целта</button></div>
-<button class=primary id="new">+ Цел</button><button id="backup">Архив</button><button id="load">Импорт</button><input hidden type=file accept=".json" id="file"><button onclick="print()">Печат / PDF</button><button hidden id="logout">Изход</button></div><div role=status id="status"></div><button hidden id="retry">Опитай отново</button></nav><main></main><div hidden id="empty"></div>
+<div hidden id="controls"><div id="count"></div><progress id="bar"></progress><strong id="total"></strong>
+<div class="goal-row"><div class="goals" id="goals" aria-label="Цели"></div>
+<button class=primary id="new">+ Цел</button><button id="renameGoal">Преименувай целта</button></div>
+<div class="phases"><select aria-label="Фаза" id="menu"></select><button class=primary id="phase">+ Фаза</button></div>
+<div class="tools"><button id="backup">Свали архив</button><button id="load">Импорт</button>
+<input hidden type=file accept=".json" id="file"><button onclick="print()">Печат / PDF</button><button hidden id="logout">Изход</button></div>
+<div hidden id="replace"><p>Провери дали архивът на текущия план е изтеглен. Повторният импорт ще замени целия план на всички устройства.</p>
+<button id="accept">Архивът е запазен · Замени плана</button><button id="cancel">Отказ</button></div></div><div role=status id="status"></div><button hidden id="retry">Опитай отново</button></nav><main></main><div hidden id="empty"></div>
 <footer>2027　·　Моят годишен план</footer>
 <script>
 
@@ -74,7 +94,7 @@ let sum=k=>data[k].reduce((a,r)=>a+Math.round(Number(r[4].replace(/\s/g,'').repl
 q('#total').textContent=Number.isFinite(b+p)?'Бюджет '+fmt(b)+'   ·   Платено '+fmt(p)+'   ·   Остатък '+fmt(b-p):'Провери сумите в бюджета.';q('#paperTotal').textContent=q('#total').textContent}
 function save(){
  summary();dirty=true;change++;
- q('#load').hidden=true;
+ cancelImport();q('#load').disabled=true;
  clearTimeout(timer);
  if(!blocked){say('Изчаква запис…');timer=setTimeout(sync,450)}
 }
@@ -161,9 +181,51 @@ else{let p=el(page,b.type,b.text);for(let [href,name] of b.links||[])if(/^(https
 if(i===6)grid(page,'offers','Сравнение на оферти','Фирма|Включено|Доплащания|Общо (€)|Срок');
 if(i===7){grid(page,'budget','План по етапи','Фаза|Отговорник|Начало|Срок|Бюджет (€)');grid(page,'paid','Плащания','Дата|Цел|Получател|Начин|Сума (€)')}
 });el(main.children[7]||main.lastChild,'article').id='paperTotal';navigation();summary()}
-q('#backup').onclick=()=>{let a=document.createElement('a');a.download='План2027.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
-q('#load').onclick=()=>q('#file').click();
-q('#file').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!valid(d)||d.sections.length<8)throw Error();if(dirty||hasPlan||!user)throw Error();if(confirm('Зареждане на архива в празния план?')){data=d;selected=current=0;redraw()}}catch{alert('Невалиден архив. Избери JSON от този план.')}e.target.value=''};
+function downloadPlan(name){
+ const link=document.createElement('a');
+ link.download=name;
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+}
+let pendingImport=null;
+function cancelImport(){
+ pendingImport=null;
+ q('#replace').hidden=true;
+}
+function importPlan(plan){
+ cancelImport();
+ data=plan;
+ selected=current=0;
+ redraw();
+}
+q('#backup').onclick=()=>downloadPlan('План2027.json');
+q('#load').onclick=()=>{cancelImport();q('#file').click()};
+q('#cancel').onclick=cancelImport;
+q('#accept').onclick=()=>{
+ if(!pendingImport||pendingImport.version!==version||dirty||blocked||!user){
+  cancelImport();
+  return say('Планът е променен. Избери архива отново.');
+ }
+ importPlan(pendingImport.plan);
+};
+q('#file').onchange=async e=>{
+ const file=e.target.files[0],start=version;
+ if(!file)return;
+ try{
+  const plan=JSON.parse(await file.text());
+  if(!valid(plan))throw Error();
+  if(dirty||blocked||!user||version!==start)return say('Изчакай синхронизирането и избери архива отново.');
+  if(!hasPlan){
+   if(confirm('Зареждане на архива в празния план?'))importPlan(plan);
+   return;
+  }
+  downloadPlan('План2027-преди-импорт-'+version+'.json');
+  pendingImport={plan,version};
+  q('#replace').hidden=false;
+ }catch{alert('Невалиден архив. Избери JSON от този план.')}
+ finally{e.target.value=''}
+};
 const endpoint='/rest/v1/year_plan';
 const form=q('#login');
 let refreshToken,expires,timer,change=0,hasPlan=false,closing=false;
@@ -195,7 +257,7 @@ function display(row){
  version=row.rev;
  data=row.payload??{sections:['Цели','Задачи','Проекти','График','Решения','Бележки','Оферти','Бюджет'].map(title=>({title,blocks:[]})),offers:[],paid:[],budget:[]};
  render();
- q('#load').hidden=hasPlan;
+ cancelImport();q('#load').textContent=hasPlan?'Повторен импорт':'Импорт';
  say(hasPlan?'Планът е обновен.':'Избери „Импорт“ и зареди личния си архив.');
 }
 async function sync(){
@@ -226,7 +288,7 @@ async function sync(){
    }else version=rows[0].rev;
    hasPlan=true;
    dirty=sent!==change;
-   if(!dirty)say('Запазено онлайн.');
+   if(!dirty){q('#load').disabled=false;q('#load').textContent='Повторен импорт';say('Запазено онлайн.')}
   }
  }catch{
   q('#retry').hidden=false;
