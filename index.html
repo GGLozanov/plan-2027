@@ -1,11 +1,58 @@
 <!doctype html><html lang="bg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Моят план · 2027</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#e8eeed;color:#173537;font:16px/1.45 Arial,sans-serif}section,nav{max-width:850px;margin:18px auto;padding:5%;background:white;border-radius:12px}nav{background:#123d40;color:white;padding:20px}button{background:#fbe2b8;border:0;border-radius:6px;padding:10px;cursor:pointer;margin:4px;font-weight:bold}header{color:#087766;letter-spacing:2px;font:bold 12px Arial;border-bottom:2px solid;padding-bottom:10px}h1{font-size:clamp(25px,4vw,36px);line-height:1.12;margin:18px 0}h2{font-size:19px;color:#085e56;margin:18px 0 6px}aside,article{background:#e5f3ef;padding:14px;border-radius:7px}article{background:#fff2db;margin-top:16px}label{display:flex;align-items:flex-start;gap:10px;padding:6px 0;border-bottom:1px solid #dfe8e6}input{font:inherit;color:inherit;min-width:0;width:100%;border:0;border-bottom:1px solid #9db4b1;padding:5px;background:transparent}input[type=checkbox]{width:17px;height:17px;flex:none;accent-color:#087766;margin:3px 0}input:checked+span{text-decoration:line-through;color:#698583}a{color:#00675e}p{margin:7px 0}small{display:block;margin:10px 0}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{padding:4px;text-align:left;border:1px solid #bdceca;font-size:14px;overflow-wrap:anywhere}th{background:#e5f3ef}td input{border:none}div{overflow:auto}progress{width:100%;accent-color:#e4b974} @media screen{table{min-width:630px}}@page{size:A4;margin:15mm 16mm}@media print{body{background:white;font:10.7pt/1.34 Arial;print-color-adjust:exact;-webkit-print-color-adjust:exact}section{margin:0;padding:0;break-before:page}nav,button{display:none}h1{font-size:24pt}h2{font-size:13pt;margin-top:13px}label{padding:5px 0}article,aside{padding:11px}tr{break-inside:avoid}div{overflow:visible}td,th{font-size:10pt}input::placeholder{color:transparent}}
-body{background:#edf1ed}nav,section{padding:clamp(16px,4vw,36px)}nav{background:#123d40}nav h1{font-size:36px}nav button{background:#285455;color:white}button:hover{filter:brightness(.91)}button.primary{background:#ffcf89;color:#183b40}select,textarea{width:100%;padding:10px;font:inherit;border:1px solid #b1c6be;border-radius:6px;color:#183b40;background:white}textarea{resize:vertical;min-height:75px}strong{display:block;color:#ffda99;margin:10px 0}#status{font-size:14px}label span{flex:1;overflow-wrap:anywhere;white-space:pre-wrap}label button{padding:5px 8px;background:#edf3ef;color:#176055}article{white-space:pre-wrap}a{overflow-wrap:anywhere}nav input{color:white}nav input::placeholder{color:#d6e5df}section{display:none}section.active{display:block}footer{text-align:center;padding:20px} [hidden]{display:none!important}@media print{section{display:block;padding:0;break-before:auto}section+section{break-before:page}footer{display:none}textarea,td input{display:none}td{overflow-wrap:anywhere}label{break-inside:avoid}}@media screen{.paper{display:none}}
-h1,article,p,aside{overflow-wrap:anywhere}label span{min-width:0}nav button:disabled{opacity:.6}</style><body><nav><header style="color:#a5dbca">ЛИЧЕН ПЛАН　 /　 2027</header><h1>Моята година</h1>
+:root{--ink:#28104e;--purple:#6237a0;--iris:#9754cb;--lilac:#deacf5}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f6f3fa;font:16px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+nav,main,#empty{max-width:980px;margin:24px auto;padding:0 18px}
+nav{background:var(--ink);color:white;padding:28px 34px;border-radius:22px;border-top:6px solid var(--iris)}
+nav header,section header{font-size:12px;font-weight:750;letter-spacing:1.6px;text-transform:uppercase;color:var(--purple)}
+nav header,nav strong{color:var(--lilac)}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:8px 0 20px;letter-spacing:-.7px}
+h2{font-size:20px;line-height:1.35;color:var(--purple);margin:32px 0 10px}
+button,input,textarea,select{font:inherit;min-width:0}
+button,select{cursor:pointer}
+button{border:0;border-radius:10px;font-size:14px;font-weight:650;padding:10px 15px;margin:3px 4px 3px 0;background:#f2eafb;color:var(--purple)}
+button:hover{background:#e8d2fa;color:var(--ink)}
+nav button{background:#47227a;color:white}
+button.primary{background:var(--lilac);color:var(--ink)}
+:focus-visible{outline:3px solid var(--iris);outline-offset:2px}
+input,select,textarea{width:100%;border:1px solid #dcd1e9;border-radius:10px;padding:11px;color:var(--ink);background:white}
+#login input{display:block;margin:10px 0}
+#login{max-width:430px}
+#status,footer{font-size:14px;margin-top:12px}
+#status{color:#e5d7f6}
+progress{width:100%;height:10px;accent-color:var(--lilac)}
+strong{display:block;margin:8px 0 18px;white-space:pre-wrap}
+.goals{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.goals button[aria-pressed=true]{background:white;color:var(--ink)}
+.phases{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+.phases button{flex:none}
+section{display:none;background:white;border-radius:20px;padding:clamp(18px,4vw,40px);box-shadow:0 5px 25px #28104e09}
+section.active{display:block}
+aside,article{background:#f6f0fc;border-left:4px solid var(--iris);padding:16px 18px;border-radius:6px 12px 12px 6px;margin:18px 0;white-space:pre-wrap}
+article{background:#fbf4ff;border-color:var(--lilac)}
+label{display:flex;gap:10px;align-items:flex-start;padding:14px 0;border-bottom:1px solid #eee6f6}
+label span{flex:1;min-width:0;white-space:pre-wrap}
+label button{padding:5px 8px;margin:0}
+input[type=checkbox]{flex:none;width:20px;height:20px;margin:3px 0;accent-color:var(--purple)}
+input:checked+span{text-decoration:line-through;color:#756989}
+textarea{min-height:110px;resize:vertical}
+a{color:var(--purple)}
+div:has(>table){overflow:auto}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+td,th{border:1px solid #e4d9ef;text-align:left;padding:6px;font-size:14px}
+th{background:#f5eefc}
+td input{padding:6px;border:0}
+footer{text-align:center;padding:24px;color:var(--purple)}
+[hidden]{display:none!important}
+@media screen{table{min-width:650px}.paper{display:none}}
+@media(max-width:700px){nav{margin:0 0 14px;padding:20px 16px;border-radius:0 0 18px 18px}main{margin:0;padding:0 8px}label{gap:6px}button{padding:10px}label button{font-size:12px}.phases{flex-wrap:wrap}}
+@page{size:A4;margin:16mm}
+@media print{body{background:white;font:10.5pt/1.35 Arial,sans-serif}nav,#empty,button,footer,textarea,td input{display:none}main,section{display:block;padding:0;margin:0;box-shadow:none}section+section{break-before:page}label,tr{break-inside:avoid}label{padding:6px 0}h2{margin-top:14px;break-after:avoid}div:has(>table){overflow:visible}td,th{font-size:10pt}}
+</style><body><nav><header style="color:#a5dbca">ЛИЧЕН ПЛАН　 /　 2027</header><h1>Моята година</h1>
 <form hidden id="login"><input type=email required placeholder="Имейл" autocomplete=username><input type=password required placeholder="Парола" autocomplete=current-password><button class=primary>Вход</button></form>
-<div hidden id="controls"><div id="count"></div><progress id="bar"></progress><strong id="total"></strong><select aria-label="Раздел" id="menu"></select>
-<button class=primary id="new">+ Раздел</button><button id="backup">Архив</button><button id="load">Импорт</button><input hidden type=file accept=".json" id="file"><button onclick="print()">Печат / PDF</button><button hidden id="logout">Изход</button></div><div role=status id="status"></div><button hidden id="retry">Опитай отново</button></nav><main></main>
+<div hidden id="controls"><div id="count"></div><progress id="bar"></progress><strong id="total"></strong><div class="goals" id="goals" aria-label="Цели"></div><div class="phases"><select aria-label="Фаза" id="menu"></select><button id="phase">+ Фаза</button><button id="renameGoal">Преименувай целта</button></div>
+<button class=primary id="new">+ Цел</button><button id="backup">Архив</button><button id="load">Импорт</button><input hidden type=file accept=".json" id="file"><button onclick="print()">Печат / PDF</button><button hidden id="logout">Изход</button></div><div role=status id="status"></div><button hidden id="retry">Опитай отново</button></nav><main></main><div hidden id="empty"></div>
 <footer>2027　·　Моят годишен план</footer>
 <script>
 
@@ -13,7 +60,13 @@ const url='https://tdxyfsqndppszfjoytxi.supabase.co',key='sb_publishable_6u6_vMF
 let data,token,user,version=0,dirty=false,sending=false,blocked=false,current=0;
 function el(parent,tag,text){let e=document.createElement(tag);if(text!=null)e.textContent=text;parent.append(e);return e}
 function btn(p,t,f){let b=el(p,'button',t);b.onclick=f;return b}
-function valid(d){return d&&Array.isArray(d.sections)&&d.sections.length>=8&&d.sections.every(s=>typeof s.title==='string'&&Array.isArray(s.blocks)&&s.blocks.every(b=>['task','p','article','aside','small','h2','note'].includes(b.type)&&typeof b.text==='string'&&(!b.links||Array.isArray(b.links)&&b.links.every(a=>Array.isArray(a)&&a.length===2&&a.every(v=>typeof v==='string')))))&&['offers','budget','paid'].every(k=>Array.isArray(d[k])&&d[k].every(r=>Array.isArray(r)&&r.length===5&&r.every(x=>typeof x==='string')))}
+function validGroups(d){
+ if(d.goals===undefined)return true;
+ if(!Array.isArray(d.goals)||!d.goals.length||!d.goals.every(g=>g&&typeof g.title==='string'&&Array.isArray(g.pages)))return false;
+ const pages=d.goals.flatMap(g=>g.pages);
+ return pages.length===d.sections.length&&new Set(pages).size===pages.length&&pages.every(i=>Number.isInteger(i)&&i>=0&&i<pages.length);
+}
+function valid(d){return d&&Array.isArray(d.sections)&&validGroups(d)&&d.sections.length>=8&&d.sections.every(s=>typeof s.title==='string'&&Array.isArray(s.blocks)&&s.blocks.every(b=>['task','p','article','aside','small','h2','note'].includes(b.type)&&typeof b.text==='string'&&(!b.links||Array.isArray(b.links)&&b.links.every(a=>Array.isArray(a)&&a.length===2&&a.every(v=>typeof v==='string')))))&&['offers','budget','paid'].every(k=>Array.isArray(d[k])&&d[k].every(r=>Array.isArray(r)&&r.length===5&&r.every(x=>typeof x==='string')))}
 function summary(){
 let tasks=data.sections.flatMap(s=>s.blocks).filter(b=>b.type==='task'),n=tasks.filter(b=>b.done).length;
 q('#count').textContent=n+' от '+tasks.length+' задачи и решения (вкл. варианти)';q('#bar').value=n/(tasks.length||1);
@@ -26,8 +79,69 @@ function save(){
  if(!blocked){say('Изчаква запис…');timer=setTimeout(sync,450)}
 }
 function redraw(){render();save()}
-function show(){current=q('#menu').selectedIndex;document.querySelectorAll('section').forEach((s,i)=>s.classList.toggle('active',i===current))}
+function goalGroups(){
+ if(data.goals)return data.goals;
+ const groups=[{title:'Ремонт',pages:data.sections.slice(0,8).map((_,i)=>i)}];
+ data.sections.slice(8).forEach((section,i)=>groups.push({title:section.title,pages:[i+8]}));
+ for(const title of ['Автомобили','Смяна на работа']){
+  if(!groups.some(g=>g.title===title))groups.push({title,pages:[]});
+ }
+ return groups;
+}
+let selected=0;
+function show(){
+ const group=goalGroups()[selected];
+ current=group.pages[q('#menu').selectedIndex]??-1;
+ document.querySelectorAll('main section').forEach((page,i)=>page.classList.toggle('active',i===current));
+}
 q('#menu').onchange=show;
+function addPhase(){
+ const groups=goalGroups(),group=groups[selected];
+ const title=prompt('Име на фазата')?.trim();
+ if(!title)return;
+ data.goals=groups;
+ current=data.sections.length;
+ group.pages.push(current);
+ data.sections.push({title,blocks:[{type:'note',text:'Бележки'}]});
+ redraw();
+}
+function navigation(){
+ const groups=goalGroups(),tabs=q('#goals'),menu=q('#menu');
+ selected=Math.max(0,Math.min(selected,groups.length-1));
+ const group=groups[selected];
+ tabs.replaceChildren();
+ groups.forEach((g,i)=>{
+  const button=btn(tabs,g.title,()=>{selected=i;current=g.pages[0]??-1;render()});
+  button.setAttribute('aria-pressed',String(i===selected));
+ });
+ group.pages.forEach(i=>el(menu,'option',data.sections[i].title));
+ menu.hidden=!group.pages.length;
+ menu.selectedIndex=Math.max(0,group.pages.indexOf(current));
+ show();
+ const empty=q('#empty');
+ empty.hidden=group.pages.length>0;
+ empty.replaceChildren();
+ if(!group.pages.length){
+  el(empty,'h1',group.title);
+  el(empty,'p','Все още няма фази. Добави първата, когато си готов.');
+  btn(empty,'+ Първа фаза',addPhase);
+ }
+}
+q('#phase').onclick=addPhase;
+q('#renameGoal').onclick=()=>{
+ const groups=goalGroups();
+ const title=prompt('Име на целта',groups[selected].title)?.trim();
+ if(title){groups[selected].title=title;data.goals=groups;redraw()}
+};
+q('#new').onclick=()=>{
+ const title=prompt('Каква е следващата ти цел?')?.trim();
+ if(!title)return;
+ data.goals=goalGroups();
+ selected=data.goals.length;
+ data.goals.push({title,pages:[]});
+ current=-1;
+ redraw();
+};
 function grid(p,k,title,cols){
 el(p,'h2',title);let t=el(el(p,'div'),'table'),head=el(t,'tr');cols.split('|').forEach(c=>el(head,'th',c));
 data[k].forEach((row,i)=>{let r=el(t,'tr');row.forEach((v,j)=>{let td=el(r,'td'),x=el(td,'input'),print=el(td,'span',v);print.className='paper';x.value=v;x.setAttribute('aria-label',cols.split('|')[j]);x.oninput=()=>{print.textContent=row[j]=x.value;save()};if(j===0)btn(td,'×',()=>{if(confirm('Изтриване на реда?')){data[k].splice(i,1);redraw()}})})});
@@ -35,9 +149,9 @@ btn(p,'+ Нов ред',()=>{data[k].push(['','','','','']);redraw()})}
 function render(){
 let menu=q('#menu'),main=q('main');menu.replaceChildren();main.replaceChildren();q('#controls').hidden=false;
 data.sections.forEach((s,i)=>{
-el(menu,'option',(i+1)+' · '+s.title);let page=el(main,'section');el(page,'header','2027　 /　 '+String(i+1).padStart(2,'0'));el(page,'h1',s.title);
+let page=el(main,'section');el(page,'header',(goalGroups().find(g=>g.pages.includes(i))?.title||'')+'　 /　 2027');el(page,'h1',s.title);
 btn(page,'+ Задача',()=>{let t=prompt('Нова задача');if(t?.trim()){s.blocks.unshift({type:'task',text:t});redraw()}});
-btn(page,'Преименувай',()=>{let t=prompt('Име на раздела',s.title);if(t?.trim()){s.title=t;redraw()}});
+btn(page,'Преименувай фазата',()=>{let t=prompt('Име на фазата',s.title);if(t?.trim()){s.title=t;redraw()}});
 s.blocks.forEach((b,j)=>{
 if(b.type==='task'){let l=el(page,'label'),x=el(l,'input');x.type='checkbox';x.checked=!!b.done;x.onchange=()=>{b.done=x.checked;save()};el(l,'span',b.text);
 btn(l,'Ред.',e=>{e.preventDefault();let t=prompt('Редактирай задачата',b.text);if(t?.trim()){b.text=t;redraw()}});
@@ -46,11 +160,10 @@ else if(b.type==='note'){el(page,'h2',b.text);let x=el(page,'textarea'),p=el(pag
 else{let p=el(page,b.type,b.text);for(let [href,name] of b.links||[])if(/^(https:\/\/|tel:|mailto:)/i.test(href)){p.append(' · ');el(p,'a',name).href=href}}});
 if(i===6)grid(page,'offers','Сравнение на оферти','Фирма|Включено|Доплащания|Общо (€)|Срок');
 if(i===7){grid(page,'budget','План по етапи','Фаза|Отговорник|Начало|Срок|Бюджет (€)');grid(page,'paid','Плащания','Дата|Цел|Получател|Начин|Сума (€)')}
-});el(main.children[7]||main.lastChild,'article').id='paperTotal';menu.selectedIndex=current=Math.min(current,data.sections.length-1);show();summary()}
-q('#new').onclick=()=>{let t=prompt('Каква е следващата ти цел?');if(t?.trim()){current=data.sections.length;data.sections.push({title:t,blocks:[{type:'note',text:'Резултат, срок и следваща стъпка'}]});redraw()}};
+});el(main.children[7]||main.lastChild,'article').id='paperTotal';navigation();summary()}
 q('#backup').onclick=()=>{let a=document.createElement('a');a.download='План2027.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
 q('#load').onclick=()=>q('#file').click();
-q('#file').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!valid(d)||d.sections.length<8)throw Error();if(dirty||hasPlan||!user)throw Error();if(confirm('Зареждане на архива в празния план?')){data=d;current=0;redraw()}}catch{alert('Невалиден архив. Избери JSON от този план.')}e.target.value=''};
+q('#file').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!valid(d)||d.sections.length<8)throw Error();if(dirty||hasPlan||!user)throw Error();if(confirm('Зареждане на архива в празния план?')){data=d;selected=current=0;redraw()}}catch{alert('Невалиден архив. Избери JSON от този план.')}e.target.value=''};
 const endpoint='/rest/v1/year_plan';
 const form=q('#login');
 let refreshToken,expires,timer,change=0,hasPlan=false,closing=false;
